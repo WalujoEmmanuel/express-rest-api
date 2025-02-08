@@ -2,6 +2,12 @@ const request = require('supertest');
 const app = require('../src/server'); // Import the server from the main file
 
 describe('API Endpoints', () => {
+
+  afterAll((done) => {
+    // Close the server to ensure Jest can exit properly
+    app.close(done); // Call server.close() to shut down the server after tests
+  });
+
   let userId;
 
   // Test GET /api/users
