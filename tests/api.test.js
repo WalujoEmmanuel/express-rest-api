@@ -47,6 +47,10 @@ describe('API Endpoints', () => {
     
     expect(response.status).toBe(200);
     expect(response.body.data.name).toBe('Updated User');
+
+    // Fetch the user again to confirm the change was saved
+    const getResponse = await request(app).get(`/api/users/${userId}`);
+    expect(getResponse.body.data.name).toBe('Updated User');
   });
 
   // Test DELETE /api/users/:id
@@ -57,5 +61,18 @@ describe('API Endpoints', () => {
     // Confirm the user is deleted
     const getResponse = await request(app).get(`/api/users/${userId}`);
     expect(getResponse.status).toBe(404); // User should not be found
+  });
+
+  // Test that deleting a user never leads to a repeated ID
+  it('should not reuse an existing ID after a delete', async () => {
+    await request(app).delete('/api/users/1');
+    const created = await request(app)
+      .post('/api/users')
+      .send({ username: 'anotherUser', name: 'Another User' });
+    const list = await request(app).get('/api/users');
+    const ids = list.body.data.map((user) => user.id);
+
+    expect(created.status).toBe(201);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });

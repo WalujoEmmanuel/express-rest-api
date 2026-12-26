@@ -11,6 +11,7 @@ let users = [
   { id: 2, username: 'user2', name: 'User 2' },
   { id: 3, username: 'user3', name: 'User 3' }
 ];
+let nextId = users.length + 1;
 
 app.get('/', (req, res) => {
 	res.status(200).json({
@@ -57,7 +58,7 @@ app.post("/api/users", (req, res) => {
 	}
 
 	const reqBody = {
-		id: users.length + 1,
+		id: nextId++,
 		username: req.body.username,
 		name: req.body.name
 	}
@@ -88,7 +89,7 @@ app.put("/api/users/:id", (req, res) => {
 	}
 	
 	users = users.map(user => {
-		if(!user.id === Number(req.params.id)) {
+		if(user.id === Number(req.params.id)) {
 			return {
 				...user,
 				...reqBody
